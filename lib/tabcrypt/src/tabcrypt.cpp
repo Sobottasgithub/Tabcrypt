@@ -23,19 +23,27 @@ namespace {
 #define TABCRYPT_LOG(message) ((void)0)
 #endif
 
-#ifndef TABCRYPT_SODIUM_INIT
-#define TABCRYPT_SODIUM_INIT                                                                   \
-    if (const int rc = sodium_init(); rc < 0) {                                                \
-        logger().log(tablog::ERROR, "sodium_init failed with code " + std::to_string(rc));     \
-        return Error::SodiumInitFailed;                                                        \
+namespace {
+    int sodiumInitResult = -1;
+
+    __attribute__((constructor)) void initSodium() {
+        sodiumInitResult = sodium_init();
+        if (sodiumInitResult < 0) {
+            logger().log(tablog::ERROR, "sodium_init failed with code " + std::to_string(sodiumInitResult));
+        }
     }
-#endif
+}
+
+#define TABCRYPT_SODIUM_CHECK \
+    if (sodiumInitResult < 0) { \
+        return Error::SodiumInitFailed; \
+    }
 
 namespace tabcrypt {
 
     Error encrypt(std::span<const unsigned char> secret, std::span<const unsigned char> plaintext, std::span<unsigned char> out) {
 
-        TABCRYPT_SODIUM_INIT
+        TABCRYPT_SODIUM_CHECK
 
         TABCRYPT_LOG("encrypt: " + std::to_string(plaintext.size()) + " plaintext bytes");
 
@@ -62,7 +70,7 @@ namespace tabcrypt {
 
     Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> cyphertext, std::span<unsigned char> out) {
 
-        TABCRYPT_SODIUM_INIT
+        TABCRYPT_SODIUM_CHECK
 
         TABCRYPT_LOG("decrypt: " + std::to_string(cyphertext.size()) + " cyphertext bytes");
 
