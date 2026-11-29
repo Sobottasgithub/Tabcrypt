@@ -11,11 +11,11 @@ int main() {
     
     const std::string secret = "test";
     const std::vector<unsigned char> message = {'H', 'E', 'L', 'L', 'O'};
-    const std::vector<unsigned char> encryptedMessage = tabcrypt::encrypt(secret, message);
+    const std::vector<unsigned char>* encryptedMessage = tabcrypt::encrypt(secret, &message);
 
-    const std::vector<unsigned char> decryptedMessage = tabcrypt::decrypt(secret, encryptedMessage);
+    const std::vector<unsigned char>* decryptedMessage = tabcrypt::decrypt(secret, encryptedMessage);
 
-    if (message == decryptedMessage) {
+    if (message == *decryptedMessage) {
         logger->log(tablog::INFO, "Encryption/Decryption successful!");
         return 0;   
     } else {
