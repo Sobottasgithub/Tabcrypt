@@ -6,40 +6,40 @@
 
 #include <string>
 
-namespace {
-    tablog::Tablog& logger() {
-        static tablog::Tablog instance = [] {
-            tablog::Tablog tablog;
-            tablog.configure("tabcrypt");
-            return tablog;
-        }();
-        return instance;
-    }
-}
-
 #ifdef TABCRYPT_VERBOSE
 #define TABCRYPT_LOG(message) logger().log(tablog::INFO, message)
 #else
 #define TABCRYPT_LOG(message) ((void)0)
 #endif
 
-namespace {
-    int sodiumInitResult = -1;
-
-    __attribute__((constructor)) void initSodium() {
-        sodiumInitResult = sodium_init();
-        if (sodiumInitResult < 0) {
-            logger().log(tablog::ERROR, "sodium_init failed with code " + std::to_string(sodiumInitResult));
-        }
-    }
-}
-
-#define TABCRYPT_SODIUM_CHECK \
-    if (sodiumInitResult < 0) { \
+#define TABCRYPT_SODIUM_CHECK           \
+    if (internal::sodiumInitResult < 0) {         \
         return Error::SodiumInitFailed; \
     }
 
 namespace tabcrypt {
+
+    namespace internal {
+
+        tablog::Tablog &logger() {
+            static tablog::Tablog instance = [] {
+                tablog::Tablog tablog;
+                tablog.configure("tabcrypt");
+                return tablog;
+            }();
+            return instance;
+        }
+
+        int sodiumInitResult = -1;
+
+        __attribute__((constructor)) void initSodium() {
+            sodiumInitResult = sodium_init();
+            if (sodiumInitResult < 0) {
+                logger().log(tablog::ERROR, "sodium_init failed with code " + std::to_string(sodiumInitResult));
+            }
+        }
+
+    }
 
     Error encrypt(std::span<const unsigned char> secret, std::span<const unsigned char> plaintext, std::span<unsigned char> out) {
 
