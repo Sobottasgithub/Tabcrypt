@@ -30,6 +30,10 @@
         libtablog
       ];
 
+      testDeps = with pkgs; [
+        catch2_3
+      ];
+
       mkTabcryptPackage =
         {
           pname,
@@ -57,6 +61,11 @@
               -j$NIX_BUILD_CORES
           '';
 
+          doCheck = enableTest;
+          checkPhase = ''
+            ctest --test-dir build --output-on-failure
+          '';
+
           installPhase = ''
             cmake --install build --prefix=$out
             cp LICENSE $out/
@@ -80,7 +89,7 @@
             pname = "tabcrypt-test";
             buildTarget = "tabcrypt-test";
             enableTest = true;
-            extraInputs = [ lib ];
+            extraInputs = [ lib ] ++ testDeps;
           };
 
           full = mkTabcryptPackage {
@@ -88,13 +97,24 @@
             buildTarget = "all";
             enableLib = true;
             enableTest = true;
+            extraInputs = testDeps;
           };
 
           default = self.packages.${system}.lib;
         };
 
+      checks.${system}.test = self.packages.${system}.test;
+
+      # Convienience alias for test "[benchmark]"
+      apps.${system}.benchmark = {
+        type = "app";
+        program = "${pkgs.writeShellScript "tabcrypt-benchmark" ''
+          exec ${self.packages.${system}.test}/bin/tabcrypt-test "[benchmark]" "$@"
+        ''}";
+      };
+
       devShells.${system}.default = pkgs.mkShell {
-        packages = commonDeps ++ [
+        packages = commonDeps ++ testDeps ++ [
           pkgs.bridge-utils
           pkgs.clang-tools
 
