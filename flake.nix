@@ -19,7 +19,7 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
 
-      version = "0.0.2";
+      version = "0.0.3";
 
       libtablog = tablog.packages.${system}.lib;
 
@@ -114,15 +114,18 @@
       };
 
       devShells.${system}.default = pkgs.mkShell {
-        packages = commonDeps ++ testDeps ++ [
-          pkgs.bridge-utils
-          pkgs.clang-tools
+        packages =
+          commonDeps
+          ++ testDeps
+          ++ [
+            pkgs.bridge-utils
+            pkgs.clang-tools
 
-          pkgs.man-db
-          pkgs.man-pages
-          pkgs.man-pages-posix
-          pkgs.stdman
-        ];
+            pkgs.man-db
+            pkgs.man-pages
+            pkgs.man-pages-posix
+            pkgs.stdman
+          ];
 
         extraOutputsToInstall = [
           "man"
