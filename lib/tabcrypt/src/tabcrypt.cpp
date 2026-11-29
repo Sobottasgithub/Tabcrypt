@@ -2,11 +2,26 @@
 
 #include <sodium.h>
 #include <sodium/crypto_aead_chacha20poly1305.h>
+#include <tablog.h>
+
+#include <string>
+
+namespace {
+    tablog::Tablog& logger() {
+        static tablog::Tablog instance = [] {
+            tablog::Tablog tablog;
+            tablog.configure("tabcrypt");
+            return tablog;
+        }();
+        return instance;
+    }
+}
 
 #ifndef TABCRYPT_SODIUM_INIT
-#define TABCRYPT_SODIUM_INIT            \
-    if (sodium_init() < 0) {            \
-        return Error::SodiumInitFailed; \
+#define TABCRYPT_SODIUM_INIT                                                                   \
+    if (const int rc = sodium_init(); rc < 0) {                                                \
+        logger().log(tablog::ERROR, "sodium_init failed with code " + std::to_string(rc));     \
+        return Error::SodiumInitFailed;                                                        \
     }
 #endif
 
