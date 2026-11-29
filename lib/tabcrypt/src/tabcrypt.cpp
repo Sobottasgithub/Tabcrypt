@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <sodium.h>
+#include <sodium/crypto_aead_chacha20poly1305.h>
 
 #ifndef TABCRYPT_SODIUM_INIT
 #define TABCRYPT_SODIUM_INIT            \
@@ -23,9 +24,16 @@ namespace tabcrypt {
             return Error::BufferTooSmall;
         }
 
-        std::fill_n(out.begin(), NONCE_SIZE, 0);
-        std::copy(plaintext.begin(), plaintext.end(), out.begin() + NONCE_SIZE);
-        std::fill_n(out.begin() + NONCE_SIZE + plaintext.size(), CHECKSUM_SIZE, 0);
+        randombytes_buf(out.data(), NONCE_SIZE);
+
+        unsigned long long ciphertext_size;
+
+        crypto_aead_xchacha20poly1305_ietf_encrypt(
+            out.data() + NONCE_SIZE, &ciphertext_size,
+            plaintext.data(), plaintext.size(),
+            nullptr, 0,
+            nullptr,
+            out.data(), secret.data());
 
         return Error::None;
     }
