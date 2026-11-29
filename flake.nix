@@ -105,6 +105,14 @@
 
       checks.${system}.test = self.packages.${system}.test;
 
+      # Convienience alias for test "[benchmark]"
+      apps.${system}.benchmark = {
+        type = "app";
+        program = "${pkgs.writeShellScript "tabcrypt-benchmark" ''
+          exec ${self.packages.${system}.test}/bin/tabcrypt-test "[benchmark]" "$@"
+        ''}";
+      };
+
       devShells.${system}.default = pkgs.mkShell {
         packages = commonDeps ++ testDeps ++ [
           pkgs.bridge-utils

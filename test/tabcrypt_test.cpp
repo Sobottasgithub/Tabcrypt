@@ -1,7 +1,10 @@
 #include <tabcrypt.h>
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/benchmark/catch_benchmark.hpp>
 
+#include <algorithm>
+#include <cstdlib>
 #include <vector>
 
 TEST_CASE("encrypt and decrypt round trip", "[tabcrypt]") {
@@ -14,6 +17,22 @@ TEST_CASE("encrypt and decrypt round trip", "[tabcrypt]") {
     std::vector<unsigned char> decryptedMessage(packet.size() - tabcrypt::OVERHEAD);
     REQUIRE(tabcrypt::decrypt(secret, packet, decryptedMessage) == tabcrypt::Error::None);
     CHECK(decryptedMessage == message);
+}
+
+// hidden from the default run (and ctest), run with: tabcrypt-test "[benchmark]"
+TEST_CASE("encrypt and decrypt benchmark", "[tabcrypt][.benchmark]") {
+    const std::vector<unsigned char> secret(tabcrypt::KEY_SIZE, 't');
+
+    std::vector<unsigned char> payload(1024);
+    std::generate(payload.begin(), payload.end(), std::rand);
+
+    std::vector<unsigned char> payloadPacket(payload.size() + tabcrypt::OVERHEAD);
+    std::vector<unsigned char> decryptedPayload(payload.size());
+
+    BENCHMARK("roundtrip 1KB") {
+        tabcrypt::encrypt(secret, payload, payloadPacket);
+        return tabcrypt::decrypt(secret, payloadPacket, decryptedPayload);
+    };
 }
 
 TEST_CASE("encrypt rejects invalid input", "[tabcrypt]") {
