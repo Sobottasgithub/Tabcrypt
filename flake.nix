@@ -28,6 +28,7 @@
         gcc
         gnumake
         libtablog
+        libsodium
       ];
 
       testDeps = with pkgs; [
