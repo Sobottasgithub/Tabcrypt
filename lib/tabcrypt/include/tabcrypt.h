@@ -17,7 +17,8 @@ namespace tabcrypt {
         InvalidKeySize,
         BufferTooSmall,
         InvalidPacket,
-        AuthenticationFailed
+        AuthenticationFailed,
+        SodiumInitFailed
     };
 
     // [nonce][ciphertext][checksum]; out needs plaintext.size() + OVERHEAD bytes

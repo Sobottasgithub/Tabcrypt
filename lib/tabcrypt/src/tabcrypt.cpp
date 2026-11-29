@@ -1,10 +1,20 @@
 #include "../include/tabcrypt.h"
 
 #include <algorithm>
+#include <sodium.h>
+
+#ifndef TABCRYPT_SODIUM_INIT
+#define TABCRYPT_SODIUM_INIT            \
+    if (sodium_init() < 0) {            \
+        return Error::SodiumInitFailed; \
+    }
+#endif
 
 namespace tabcrypt {
 
     Error encrypt(std::span<const unsigned char> secret, std::span<const unsigned char> plaintext, std::span<unsigned char> out) {
+
+        TABCRYPT_SODIUM_INIT
 
         if (secret.size() != KEY_SIZE) {
             return Error::InvalidKeySize;
@@ -21,6 +31,9 @@ namespace tabcrypt {
     }
 
     Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> packet, std::span<unsigned char> out) {
+
+        TABCRYPT_SODIUM_INIT
+
         if (secret.size() != KEY_SIZE) {
             return Error::InvalidKeySize;
         }
