@@ -12,9 +12,9 @@
 #define TABCRYPT_LOG(message) ((void)0)
 #endif
 
-#define TABCRYPT_SODIUM_CHECK           \
-    if (internal::sodiumInitResult < 0) {         \
-        return Error::SodiumInitFailed; \
+#define TABCRYPT_SODIUM_CHECK             \
+    if (internal::sodiumInitResult < 0) { \
+        return Error::SodiumInitFailed;   \
     }
 
 namespace tabcrypt {
@@ -68,20 +68,20 @@ namespace tabcrypt {
         return Error::None;
     }
 
-    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> cyphertext, std::span<unsigned char> out) {
+    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> ciphertext, std::span<unsigned char> out) {
 
         TABCRYPT_SODIUM_CHECK
 
-        TABCRYPT_LOG("decrypt: " + std::to_string(cyphertext.size()) + " cyphertext bytes");
+        TABCRYPT_LOG("decrypt: " + std::to_string(ciphertext.size()) + " ciphertext bytes");
 
         if (secret.size() != KEY_SIZE) {
             return Error::InvalidKeySize;
         }
-        if (cyphertext.size() < OVERHEAD) {
-            return Error::InvalidCyphertext;
+        if (ciphertext.size() < OVERHEAD) {
+            return Error::InvalidCiphertext;
         }
 
-        const std::size_t size = cyphertext.size() - OVERHEAD;
+        const std::size_t size = ciphertext.size() - OVERHEAD;
         if (out.size() < size) {
             return Error::BufferTooSmall;
         }
@@ -91,9 +91,9 @@ namespace tabcrypt {
         if (crypto_aead_xchacha20poly1305_ietf_decrypt(
                 out.data(), &plaintext_size,
                 nullptr,
-                cyphertext.data() + NONCE_SIZE, cyphertext.size() - NONCE_SIZE,
+                ciphertext.data() + NONCE_SIZE, ciphertext.size() - NONCE_SIZE,
                 nullptr, 0,
-                cyphertext.data(), secret.data()) != 0) {
+                ciphertext.data(), secret.data()) != 0) {
             TABCRYPT_LOG("decrypt: authentication failed");
             return Error::AuthenticationFailed;
         }
