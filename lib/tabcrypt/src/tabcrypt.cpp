@@ -17,6 +17,12 @@ namespace {
     }
 }
 
+#ifdef TABCRYPT_VERBOSE
+#define TABCRYPT_LOG(message) logger().log(tablog::INFO, message)
+#else
+#define TABCRYPT_LOG(message) ((void)0)
+#endif
+
 #ifndef TABCRYPT_SODIUM_INIT
 #define TABCRYPT_SODIUM_INIT                                                                   \
     if (const int rc = sodium_init(); rc < 0) {                                                \
@@ -30,6 +36,8 @@ namespace tabcrypt {
     Error encrypt(std::span<const unsigned char> secret, std::span<const unsigned char> plaintext, std::span<unsigned char> out) {
 
         TABCRYPT_SODIUM_INIT
+
+        TABCRYPT_LOG("encrypt: " + std::to_string(plaintext.size()) + " plaintext bytes");
 
         if (secret.size() != KEY_SIZE) {
             return Error::InvalidKeySize;
@@ -56,6 +64,8 @@ namespace tabcrypt {
 
         TABCRYPT_SODIUM_INIT
 
+        TABCRYPT_LOG("decrypt: " + std::to_string(cyphertext.size()) + " cyphertext bytes");
+
         if (secret.size() != KEY_SIZE) {
             return Error::InvalidKeySize;
         }
@@ -76,6 +86,7 @@ namespace tabcrypt {
                 cyphertext.data() + NONCE_SIZE, cyphertext.size() - NONCE_SIZE,
                 nullptr, 0,
                 cyphertext.data(), secret.data()) != 0) {
+            TABCRYPT_LOG("decrypt: authentication failed");
             return Error::AuthenticationFailed;
         }
 

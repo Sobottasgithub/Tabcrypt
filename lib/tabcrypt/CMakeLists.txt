@@ -13,9 +13,16 @@ file(GLOB_RECURSE SOURCES "src/*.cpp" "src/*.c")
 
 add_library(tabcrypt SHARED ${SOURCES})
 
+target_compile_options(tabcrypt PRIVATE -O3)
+
 target_include_directories(tabcrypt PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+
+option(TABCRYPT_VERBOSE "Log encrypt/decrypt diagnostics through tablog" OFF)
+if(TABCRYPT_VERBOSE)
+    target_compile_definitions(tabcrypt PRIVATE TABCRYPT_VERBOSE)
+endif()
 
 target_link_libraries(tabcrypt PRIVATE tablog Sodium::Sodium)
 
