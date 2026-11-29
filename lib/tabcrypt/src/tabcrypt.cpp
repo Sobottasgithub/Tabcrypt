@@ -15,7 +15,7 @@ namespace tabcrypt {
 
     std::fill_n(out.begin(), NONCE_SIZE, 0);
     std::copy(plaintext.begin(), plaintext.end(), out.begin() + NONCE_SIZE);
-    std::fill_n(out.begin() + NONCE_SIZE + plaintext.size(), TAG_SIZE, 0);
+    std::fill_n(out.begin() + NONCE_SIZE + plaintext.size(), CHECKSUM_SIZE, 0);
 
     return Error::None;
   }
