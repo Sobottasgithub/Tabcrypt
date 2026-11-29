@@ -54,7 +54,7 @@
             cmake -B build -S $src \
               -DCMAKE_BUILD_TYPE=Release \
               -DDEF_TABCRYPT=${if enableLib then "ON" else "OFF"} \
-              -DDEF_TEST=${if enableTest then "ON" else "OFF"}
+              -DDEF_TEST=${if enableTest then "ON" else "OFF"} \
               -DTABCRYPT_VERBOSE=${if verbose then "ON" else "OFF"}
           '';
 
@@ -97,7 +97,7 @@
 
           verbose = mkTabcryptPackage {
             pname = "tabcrypt-verbose";
-            buildTarget = "libtabcrypt-full";
+            buildTarget = "all";
             enableLib = true;
             enableTest = true;
             verbose = true;
