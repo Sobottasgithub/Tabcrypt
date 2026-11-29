@@ -19,7 +19,7 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
 
-      version = "0.0.3";
+      version = "1.0.0";
 
       libtablog = tablog.packages.${system}.lib;
 
@@ -28,6 +28,7 @@
         gcc
         gnumake
         libtablog
+        libsodium
       ];
 
       testDeps = with pkgs; [
@@ -40,6 +41,7 @@
           buildTarget,
           enableLib ? false,
           enableTest ? false,
+          verbose ? false,
           extraInputs ? [ ],
         }:
         pkgs.stdenv.mkDerivation {
@@ -52,7 +54,8 @@
             cmake -B build -S $src \
               -DCMAKE_BUILD_TYPE=Release \
               -DDEF_TABCRYPT=${if enableLib then "ON" else "OFF"} \
-              -DDEF_TEST=${if enableTest then "ON" else "OFF"}
+              -DDEF_TEST=${if enableTest then "ON" else "OFF"} \
+              -DTABCRYPT_VERBOSE=${if verbose then "ON" else "OFF"}
           '';
 
           buildPhase = ''
@@ -90,6 +93,15 @@
             buildTarget = "tabcrypt-test";
             enableTest = true;
             extraInputs = [ lib ] ++ testDeps;
+          };
+
+          verbose = mkTabcryptPackage {
+            pname = "tabcrypt-verbose";
+            buildTarget = "all";
+            enableLib = true;
+            enableTest = true;
+            verbose = true;
+            extraInputs = testDeps;
           };
 
           full = mkTabcryptPackage {

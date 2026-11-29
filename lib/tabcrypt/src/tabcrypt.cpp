@@ -1,10 +1,51 @@
 #include "../include/tabcrypt.h"
 
-#include <algorithm>
+#include <sodium.h>
+#include <sodium/crypto_aead_chacha20poly1305.h>
+#include <tablog.h>
+
+#include <string>
+
+#ifdef TABCRYPT_VERBOSE
+#define TABCRYPT_LOG(message) internal::logger().log(tablog::INFO, message)
+#else
+#define TABCRYPT_LOG(message) ((void)0)
+#endif
+
+#define TABCRYPT_SODIUM_CHECK             \
+    if (internal::sodiumInitResult < 0) { \
+        return Error::SodiumInitFailed;   \
+    }
 
 namespace tabcrypt {
 
+    namespace internal {
+
+        tablog::Tablog &logger() {
+            static tablog::Tablog instance = [] {
+                tablog::Tablog tablog;
+                tablog.configure("tabcrypt");
+                return tablog;
+            }();
+            return instance;
+        }
+
+        int sodiumInitResult = -1;
+
+        __attribute__((constructor)) void initSodium() {
+            sodiumInitResult = sodium_init();
+            if (sodiumInitResult < 0) {
+                logger().log(tablog::ERROR, "sodium_init failed with code " + std::to_string(sodiumInitResult));
+            }
+        }
+
+    }
+
     Error encrypt(std::span<const unsigned char> secret, std::span<const unsigned char> plaintext, std::span<unsigned char> out) {
+
+        TABCRYPT_SODIUM_CHECK
+
+        TABCRYPT_LOG("encrypt: " + std::to_string(plaintext.size()) + " plaintext bytes");
 
         if (secret.size() != KEY_SIZE) {
             return Error::InvalidKeySize;
@@ -13,27 +54,49 @@ namespace tabcrypt {
             return Error::BufferTooSmall;
         }
 
-        std::fill_n(out.begin(), NONCE_SIZE, 0);
-        std::copy(plaintext.begin(), plaintext.end(), out.begin() + NONCE_SIZE);
-        std::fill_n(out.begin() + NONCE_SIZE + plaintext.size(), CHECKSUM_SIZE, 0);
+        randombytes_buf(out.data(), NONCE_SIZE);
+
+        unsigned long long ciphertext_size;
+
+        crypto_aead_xchacha20poly1305_ietf_encrypt(
+            out.data() + NONCE_SIZE, &ciphertext_size,
+            plaintext.data(), plaintext.size(),
+            nullptr, 0,
+            nullptr,
+            out.data(), secret.data());
 
         return Error::None;
     }
 
-    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> packet, std::span<unsigned char> out) {
+    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> ciphertext, std::span<unsigned char> out) {
+
+        TABCRYPT_SODIUM_CHECK
+
+        TABCRYPT_LOG("decrypt: " + std::to_string(ciphertext.size()) + " ciphertext bytes");
+
         if (secret.size() != KEY_SIZE) {
             return Error::InvalidKeySize;
         }
-        if (packet.size() < OVERHEAD) {
-            return Error::InvalidPacket;
+        if (ciphertext.size() < OVERHEAD) {
+            return Error::InvalidCiphertext;
         }
 
-        const std::size_t size = packet.size() - OVERHEAD;
+        const std::size_t size = ciphertext.size() - OVERHEAD;
         if (out.size() < size) {
             return Error::BufferTooSmall;
         }
 
-        std::copy_n(packet.begin() + NONCE_SIZE, size, out.begin());
+        unsigned long long plaintext_size;
+
+        if (crypto_aead_xchacha20poly1305_ietf_decrypt(
+                out.data(), &plaintext_size,
+                nullptr,
+                ciphertext.data() + NONCE_SIZE, ciphertext.size() - NONCE_SIZE,
+                nullptr, 0,
+                ciphertext.data(), secret.data()) != 0) {
+            TABCRYPT_LOG("decrypt: authentication failed");
+            return Error::AuthenticationFailed;
+        }
 
         return Error::None;
     }

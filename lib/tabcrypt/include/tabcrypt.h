@@ -16,15 +16,16 @@ namespace tabcrypt {
         None,
         InvalidKeySize,
         BufferTooSmall,
-        InvalidPacket,
-        AuthenticationFailed
+        InvalidCiphertext,
+        AuthenticationFailed,
+        SodiumInitFailed
     };
 
     // [nonce][ciphertext][checksum]; out needs plaintext.size() + OVERHEAD bytes
     Error encrypt(std::span<const unsigned char> secret, std::span<const unsigned char> plaintext, std::span<unsigned char> out);
 
-    // out needs packet.size() - OVERHEAD bytes
-    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> packet, std::span<unsigned char> out);
+    // out needs ciphertext.size() - OVERHEAD bytes
+    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> ciphertext, std::span<unsigned char> out);
 }
 
 #endif
