@@ -24,8 +24,8 @@ namespace tabcrypt {
     // [nonce][ciphertext][checksum]; out needs plaintext.size() + OVERHEAD bytes
     Error encrypt(std::span<const unsigned char> secret, std::span<const unsigned char> plaintext, std::span<unsigned char> out);
 
-    // out needs packet.size() - OVERHEAD bytes
-    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> packet, std::span<unsigned char> out);
+    // out needs cyphertext.size() - OVERHEAD bytes
+    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> cyphertext, std::span<unsigned char> out);
 }
 
 #endif
