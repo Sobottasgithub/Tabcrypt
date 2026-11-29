@@ -7,7 +7,7 @@
 #include <string>
 
 #ifdef TABCRYPT_VERBOSE
-#define TABCRYPT_LOG(message) logger().log(tablog::INFO, message)
+#define TABCRYPT_LOG(message) internal::logger().log(tablog::INFO, message)
 #else
 #define TABCRYPT_LOG(message) ((void)0)
 #endif
