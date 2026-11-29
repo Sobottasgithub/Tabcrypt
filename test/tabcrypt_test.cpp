@@ -66,7 +66,7 @@ TEST_CASE("decrypt rejects invalid input", "[tabcrypt]") {
 
     SECTION("packet too short") {
         const std::vector<unsigned char> shortPacket(tabcrypt::OVERHEAD - 1);
-        CHECK(tabcrypt::decrypt(secret, shortPacket, out) == tabcrypt::Error::InvalidPacket);
+        CHECK(tabcrypt::decrypt(secret, shortPacket, out) == tabcrypt::Error::InvalidCyphertext);
     }
 
     SECTION("buffer too small") {
