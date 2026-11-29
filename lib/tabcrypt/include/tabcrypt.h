@@ -16,7 +16,7 @@ namespace tabcrypt {
         None,
         InvalidKeySize,
         BufferTooSmall,
-        InvalidPacket,
+        InvalidCyphertext,
         AuthenticationFailed,
         SodiumInitFailed
     };

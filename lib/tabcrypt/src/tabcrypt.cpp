@@ -1,6 +1,5 @@
 #include "../include/tabcrypt.h"
 
-#include <algorithm>
 #include <sodium.h>
 #include <sodium/crypto_aead_chacha20poly1305.h>
 
@@ -38,23 +37,32 @@ namespace tabcrypt {
         return Error::None;
     }
 
-    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> packet, std::span<unsigned char> out) {
+    Error decrypt(std::span<const unsigned char> secret, std::span<const unsigned char> cyphertext, std::span<unsigned char> out) {
 
         TABCRYPT_SODIUM_INIT
 
         if (secret.size() != KEY_SIZE) {
             return Error::InvalidKeySize;
         }
-        if (packet.size() < OVERHEAD) {
-            return Error::InvalidPacket;
+        if (cyphertext.size() < OVERHEAD) {
+            return Error::InvalidCyphertext;
         }
 
-        const std::size_t size = packet.size() - OVERHEAD;
+        const std::size_t size = cyphertext.size() - OVERHEAD;
         if (out.size() < size) {
             return Error::BufferTooSmall;
         }
 
-        std::copy_n(packet.begin() + NONCE_SIZE, size, out.begin());
+        unsigned long long plaintext_size;
+
+        if (crypto_aead_xchacha20poly1305_ietf_decrypt(
+                out.data(), &plaintext_size,
+                nullptr,
+                cyphertext.data() + NONCE_SIZE, cyphertext.size() - NONCE_SIZE,
+                nullptr, 0,
+                cyphertext.data(), secret.data()) != 0) {
+            return Error::AuthenticationFailed;
+        }
 
         return Error::None;
     }
