@@ -12,5 +12,6 @@ if(DEF_TABCRYPT)
 endif()
 
 if(DEF_TEST)
+    enable_testing()
     add_subdirectory(test)
 endif()
